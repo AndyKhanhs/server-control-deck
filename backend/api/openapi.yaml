@@ -1,0 +1,204 @@
+openapi: 3.1.0
+info:
+  title: Server Control Deck backend
+  version: 0.1.0
+  description: Phase 0 operational endpoints on the internal listener. Business routes use /api/v1 as they are implemented.
+    Timestamps use UTC.
+paths:
+  /healthz:
+    get:
+      operationId: liveness
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Probe passed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                    - ok
+  /readyz:
+    get:
+      operationId: readiness
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Probe passed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                    - ready
+        '503':
+          description: PostgreSQL ping failed or timed out
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unavailable'
+  /metrics:
+    get:
+      operationId: metrics
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      responses:
+        '200':
+          description: Prometheus text exposition
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  schemas:
+    RequestID:
+      type: string
+      pattern: ^[A-Za-z0-9._-]{1,128}$
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+    Unavailable:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - database_unavailable
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: scd_session
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  responses:
+    NotFound:
+      description: Unknown route
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+            - code
+            - message
+            - request_id
+            properties:
+              code:
+                type: string
+                enum:
+                - not_found
+              message:
+                type: string
+              request_id:
+                type: string
+                pattern: ^[A-Za-z0-9._-]{1,128}$
+    MethodNotAllowed:
+      description: Unsupported method
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+            - code
+            - message
+            - request_id
+            properties:
+              code:
+                type: string
+                enum:
+                - method_not_allowed
+              message:
+                type: string
+              request_id:
+                type: string
+                pattern: ^[A-Za-z0-9._-]{1,128}$
+  headers:
+    RequestID:
+      required: true
+      schema:
+        type: string
+        pattern: ^[A-Za-z0-9._-]{1,128}$
+      description: Echo the accepted correlation ID, or return a newly generated ID.
+  parameters:
+    RequestID:
+      name: X-Request-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        pattern: ^[A-Za-z0-9._-]{1,128}$
+      description: An absent or invalid value is replaced.
+servers:
+- url: http://127.0.0.1:8080
+  description: Local internal listener. Keep these paths off the public reverse proxy.
+x-business-api:
+  prefix: /api/v1
+  authentication: Server-side session. Set scd_session with Secure, HttpOnly, SameSite=Lax and Path=/api/v1. Require
+    a session-bound X-CSRF-Token on authenticated mutations. Login uses an origin check.
+  authorization: Default deny. Apply SRS 2.2 at each operation and resource. Viewer cannot read logs/configs; only
+    Admin can read core-container logs, change configs or query audit.
+  pagination: Paged lists take limit and an opaque cursor and return items and next_cursor (null at end). Log history
+    caps each page at 500 lines and each query at 24 hours.
+  errors: JSON with code, message and request_id. Use 401 for expired sessions, 403 for denied actions and 409 for
+    state/checksum conflicts.

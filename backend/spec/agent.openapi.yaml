@@ -1,0 +1,856 @@
+openapi: 3.1.0
+info:
+  title: Server Control Deck Agent
+  version: 0.1.0
+  description: Internal HTTP/1.1 over a permission-restricted Unix socket. Only the backend presents the shared
+    bearer secret. Never expose the socket through the public proxy.
+paths:
+  /host:
+    get:
+      operationId: getHost
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      x-timeout-seconds: 3
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Host'
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+  /services:
+    get:
+      operationId: listServices
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      x-timeout-seconds: 3
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Service'
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+  /services/{name}:
+    get:
+      operationId: getService
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/TargetName'
+      x-timeout-seconds: 3
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+        '404':
+          $ref: '#/components/responses/AgentError404'
+  /services/{name}/actions:
+    post:
+      operationId: actOnService
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/TargetName'
+      x-timeout-seconds: 30
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+        '404':
+          $ref: '#/components/responses/AgentError404'
+        '409':
+          $ref: '#/components/responses/AgentError409'
+        '500':
+          $ref: '#/components/responses/AgentError500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - action
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - start
+                  - stop
+                  - restart
+                  - enable
+                  - disable
+  /containers:
+    get:
+      operationId: listContainers
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      x-timeout-seconds: 3
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Container'
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+  /containers/{name}:
+    get:
+      operationId: getContainer
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/TargetName'
+      x-timeout-seconds: 3
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerDetail'
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+        '404':
+          $ref: '#/components/responses/AgentError404'
+  /containers/{name}/actions:
+    post:
+      operationId: actOnContainer
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/TargetName'
+      x-timeout-seconds: 30
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerDetail'
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+        '404':
+          $ref: '#/components/responses/AgentError404'
+        '409':
+          $ref: '#/components/responses/AgentError409'
+        '500':
+          $ref: '#/components/responses/AgentError500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - action
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - start
+                  - stop
+                  - restart
+  /services/{name}/config:
+    get:
+      operationId: readConfig
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/TargetName'
+      x-timeout-seconds: 3
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Config'
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+        '404':
+          $ref: '#/components/responses/AgentError404'
+    put:
+      operationId: applyConfig
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/TargetName'
+      x-timeout-seconds: 60
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Config'
+              examples:
+                applied:
+                  value:
+                    content: abc
+                    checksum: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+        '404':
+          $ref: '#/components/responses/AgentError404'
+        '409':
+          description: target_busy, checksum_conflict, invalid_state
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+              examples:
+                stale:
+                  value:
+                    code: checksum_conflict
+                    message: Read the current configuration
+                    request_id: r-conflict
+        '422':
+          $ref: '#/components/responses/AgentError422'
+        '500':
+          description: operation_failed, reload_rolled_back, rollback_failed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+              examples:
+                reload_rolled_back:
+                  value:
+                    code: reload_rolled_back
+                    message: Previous configuration restored and healthy
+                    request_id: r-reload
+                rollback_failed:
+                  value:
+                    code: rollback_failed
+                    message: Manual reconciliation required
+                    request_id: r-reload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyConfig'
+  /services/{name}/config/validate:
+    post:
+      operationId: validateConfig
+      parameters:
+      - $ref: '#/components/parameters/RequestID'
+      - $ref: '#/components/parameters/TargetName'
+      x-timeout-seconds: 10
+      responses:
+        '200':
+          description: Operation completed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestID'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - valid
+                properties:
+                  valid:
+                    const: true
+        '400':
+          $ref: '#/components/responses/AgentError400'
+        '401':
+          $ref: '#/components/responses/AgentError401'
+        '403':
+          $ref: '#/components/responses/AgentError403'
+        '503':
+          $ref: '#/components/responses/AgentError503'
+        '504':
+          $ref: '#/components/responses/AgentError504'
+        '404':
+          $ref: '#/components/responses/AgentError404'
+        '422':
+          $ref: '#/components/responses/AgentError422'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - content
+              properties:
+                content:
+                  type: string
+components:
+  schemas:
+    Service:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - description
+      - state
+      - enabled
+      - changed_at
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: ^[^/]+$
+        description:
+          type: string
+        state:
+          type: string
+        enabled:
+          type: boolean
+        changed_at:
+          type: string
+          format: date-time
+    Container:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - image
+      - state
+      - started_at
+      - core
+      - allowlisted
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: ^[^/]+$
+        image:
+          type: string
+        state:
+          type: string
+        started_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        core:
+          type: boolean
+        allowlisted:
+          type: boolean
+    ContainerDetail:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - image
+      - state
+      - started_at
+      - core
+      - allowlisted
+      - ports
+      - restart_policy
+      - created_at
+      - health
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: ^[^/]+$
+        image:
+          type: string
+        state:
+          type: string
+        started_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        core:
+          type: boolean
+        allowlisted:
+          type: boolean
+        ports:
+          type: array
+          items:
+            type: string
+        restart_policy:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        health:
+          type:
+          - string
+          - 'null'
+    Config:
+      type: object
+      additionalProperties: false
+      required:
+      - content
+      - checksum
+      properties:
+        content:
+          type: string
+        checksum:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+      example:
+        content: abc
+        checksum: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    ApplyConfig:
+      type: object
+      additionalProperties: false
+      required:
+      - content
+      - expected_checksum
+      properties:
+        content:
+          type: string
+        expected_checksum:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+    Host:
+      type: object
+      additionalProperties: false
+      required:
+      - hostname
+      - os
+      - cpu_cores
+      - ram_bytes
+      - disk_bytes
+      - uptime_seconds
+      properties:
+        hostname:
+          type: string
+        os:
+          type: string
+        cpu_cores:
+          type: integer
+          minimum: 0
+        ram_bytes:
+          type: integer
+          minimum: 0
+        disk_bytes:
+          type: integer
+          minimum: 0
+        uptime_seconds:
+          type: integer
+          minimum: 0
+    Error400:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - invalid_request
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+    Error401:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - unauthenticated
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+    Error403:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - forbidden
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+    Error404:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - target_not_found
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+    Error409:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - target_busy
+          - checksum_conflict
+          - invalid_state
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+    Error422:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - invalid_config
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+    Error500:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - operation_failed
+          - reload_rolled_back
+          - rollback_failed
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+    Error503:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - unavailable
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+    Error504:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          enum:
+          - deadline_exceeded
+        message:
+          type: string
+        request_id:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+  securitySchemes:
+    backendToken:
+      type: http
+      scheme: bearer
+  headers:
+    RequestID:
+      required: true
+      schema:
+        type: string
+        pattern: ^[A-Za-z0-9._-]{1,128}$
+      description: Echo the accepted correlation ID, or return a newly generated ID.
+  parameters:
+    RequestID:
+      name: X-Request-ID
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: ^[A-Za-z0-9._-]{1,128}$
+      description: Backend supplies a valid correlation ID. Agent echoes it.
+    TargetName:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        pattern: ^[^/]+$
+  responses:
+    AgentError400:
+      description: invalid_request
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error400'
+    AgentError401:
+      description: unauthenticated
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error401'
+    AgentError403:
+      description: forbidden
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error403'
+    AgentError503:
+      description: unavailable
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error503'
+    AgentError504:
+      description: deadline_exceeded
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error504'
+    AgentError404:
+      description: target_not_found
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error404'
+    AgentError409:
+      description: target_busy, checksum_conflict, invalid_state
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error409'
+    AgentError500:
+      description: operation_failed, reload_rolled_back, rollback_failed
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error500'
+    AgentError422:
+      description: invalid_config
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error422'
+servers:
+- url: /agent/v1
+security:
+- backendToken: []
+x-protocol:
+  identity: Service name is the exact configured systemd unit, including suffix. Container name is the exact Docker
+    name without the leading slash. Encode as one URL segment. Agent rejects unknown targets, arbitrary paths, commands
+    and extra fields. Core and non-allowlisted containers are read-only.
+  authorization: Backend enforces user roles before calling. Agent independently checks the root-owned allowlist,
+    permitted operation and service-specific configuration policy.
+  timeouts: The per-operation x-timeout-seconds is the total backend deadline including transport. Agent bounds
+    child operations. After committing a write it finishes health verification or rollback even if the caller disconnects.
+  concurrency: One mutation in flight per (kind,name), including rollback. Return 409 target_busy to other writers.
+    After timeout or disconnect, read target state/config checksum and reconcile audit/history before another explicit
+    attempt. Never automatically repeat a mutation.
+  checksum: Lowercase hex SHA-256 of exact UTF-8 file bytes, including final newline. No whitespace, Unicode or
+    line-ending normalization. Check expected_checksum under the target lock immediately before replacing the file.
+  apply: Under the target lock revalidate input and checksum; retain original bytes and metadata, atomically replace
+    file, reload, then check health. On failure restore original, reload and verify health before releasing the
+    lock. On rollback failure report rollback_failed; require operator reconciliation. Restore uses this same PUT
+    with historical content and the current expected_checksum. Backend records a new version only on confirmed success.
+  errors: Backend propagates safe 403/404/409/422 semantics. Agent credential failure or invalid upstream response
+    maps to public 502; unavailable transport to 503; deadline to 504. Always audit mutation outcomes and denials;
+    never log bearer tokens or configuration text.
